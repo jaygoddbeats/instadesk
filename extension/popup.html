@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>InstaDesk</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>InstaDesk</h1>
+    <p class="tagline">Instagram from your desktop</p>
+  </header>
+
+  <main>
+    <section id="compose">
+      <h2>New post</h2>
+
+      <label for="post-type">Type</label>
+      <select id="post-type">
+        <option value="post">Post</option>
+        <option value="reel">Reel</option>
+        <option value="story">Story</option>
+        <option value="carousel">Carousel</option>
+      </select>
+
+      <label for="caption">Caption</label>
+      <textarea id="caption" rows="4" maxlength="2200"
+        placeholder="Write your caption… hashtags welcome"></textarea>
+      <p class="hint"><span id="char-count">0</span>/2200 characters</p>
+
+      <label for="media">Media</label>
+      <input type="file" id="media" accept="image/*,video/*" multiple>
+      <ul id="media-list" class="media-list"></ul>
+      <p class="hint">Files under 1&nbsp;MB each are kept with the queue item.
+        Larger files are recorded by name only for now — full upload support
+        lands with publish (Phase 1b).</p>
+
+      <label for="schedule-at">Schedule for</label>
+      <input type="datetime-local" id="schedule-at">
+      <p class="hint">Leave empty to save as a draft with no date.</p>
+
+      <button id="save-btn" type="button">Save to queue</button>
+      <p id="form-msg" class="form-msg" role="status"></p>
+    </section>
+
+    <section id="queue-section">
+      <h2>Scheduled queue <span id="queue-count"></span></h2>
+      <p id="queue-empty" class="hint">Nothing scheduled yet. Compose a post above.</p>
+      <ul id="queue-list" class="queue-list"></ul>
+    </section>
+
+    <section id="autopilot-section">
+      <h2>Autopilot — dry-run only</h2>
+      <p class="warning">
+        <strong>SIMULATION ONLY.</strong> InstaDesk plans engagement and shows
+        exactly what it <em>would</em> do. It does not follow, like, or view
+        anything on any real Instagram account — live actions are not built yet.
+        Test on a throwaway account only, never your main one.
+      </p>
+      <p class="hint">How it works: autopilot visits one account at a time,
+        likes 2–4 of that account's pictures, then moves on to the next
+        account. It skips private accounts and accounts you already follow.</p>
+
+      <label class="toggle-row" for="ap-enabled">
+        <input type="checkbox" id="ap-enabled">
+        <span>Autopilot enabled</span>
+      </label>
+      <p class="hint">Off by default. Dry-runs need it on — turning it on
+        only arms planning, it cannot execute anything.</p>
+
+      <label class="toggle-row" for="ap-auto-niche">
+        <input type="checkbox" id="ap-auto-niche" checked>
+        <span>Auto target niche</span>
+      </label>
+      <p class="hint">Works out your niche from your recent captions, so you
+        can just turn autopilot on and it knows who to target.</p>
+
+      <p id="ap-niche-display" class="niche-display" role="status"></p>
+
+      <label for="ap-preset">Niche preset (fallback)</label>
+      <select id="ap-preset">
+        <option value="Trap">Trap</option>
+        <option value="Hip-Hop">Hip-Hop</option>
+        <option value="R&amp;B">R&amp;B</option>
+        <option value="Dancehall">Dancehall</option>
+        <option value="Club">Club</option>
+        <option value="Drill">Drill</option>
+      </select>
+      <p class="hint">Used when auto-detect is unsure, or when auto is off.</p>
+
+      <label for="ap-captions">Your recent captions (one per line — used to detect your niche)</label>
+      <textarea id="ap-captions" rows="5"
+        placeholder="Paste a few recent captions, hashtags welcome…"></textarea>
+
+      <label for="ap-hashtags">Target hashtags — manual override (comma separated)</label>
+      <input type="text" id="ap-hashtags" placeholder="trapbeats, typebeats"
+        autocomplete="off">
+      <p class="hint">Typing hashtags here overrides auto niche completely.</p>
+
+      <label for="ap-budget">Daily action budget (50–1000)</label>
+      <input type="number" id="ap-budget" min="50" max="1000" step="1" value="1000">
+      <p class="budget-warning">
+        <strong>Warning:</strong> 1,000 actions a day is far above what
+        Instagram normally tolerates, and is the behaviour most likely to
+        trigger an action block or a ban. If this ever runs live, start low
+        on a throwaway account — never your main @therealjaygoddbeats
+        account.
+      </p>
+
+      <div class="ap-buttons">
+        <button id="ap-dryrun-btn" type="button">Run dry-run</button>
+        <button id="ap-kill-btn" type="button" class="kill-btn">Kill switch</button>
+      </div>
+      <p id="ap-status" class="form-msg" role="status"></p>
+
+      <div id="ap-plan" hidden>
+        <p id="ap-summary" class="ap-summary"></p>
+        <ul id="ap-log" class="ap-log"></ul>
+      </div>
+    </section>
+
+    <section id="unfollow-section">
+      <h2>Clean up follows — dry-run only</h2>
+      <p class="warning">
+        <strong>SIMULATION ONLY.</strong> InstaDesk scans a <em>simulated</em>
+        following list and shows who doesn't follow you back. It does not
+        read your real Instagram data and it cannot unfollow anyone —
+        nothing here is executed on a real account.
+      </p>
+
+      <label for="uf-cap">Unfollows per day (5–30)</label>
+      <input type="number" id="uf-cap" min="5" max="30" step="1" value="20">
+      <p class="hint">Max 20 a day by default, spaced 3–10 minutes apart,
+        only between 08:00 and 22:00, one batch per day.</p>
+
+      <label class="toggle-row" for="uf-keep-verified">
+        <input type="checkbox" id="uf-keep-verified" checked>
+        <span>Never flag verified accounts</span>
+      </label>
+
+      <label for="uf-keeplist-input">Keep list — collaborators and friends who are never flagged</label>
+      <div class="uf-keeplist-add">
+        <input type="text" id="uf-keeplist-input" placeholder="@username" autocomplete="off">
+        <button id="uf-keeplist-add-btn" type="button">Add</button>
+      </div>
+      <ul id="uf-keeplist" class="uf-keeplist"></ul>
+      <p class="hint">Anyone on the keep list never appears in the results.
+        Add collaborators, friends, and anyone you want to keep.</p>
+
+      <div class="ap-buttons">
+        <button id="uf-scan-btn" type="button">Run scan (dry-run)</button>
+      </div>
+      <p id="uf-status" class="form-msg" role="status"></p>
+
+      <div id="uf-results" hidden>
+        <p id="uf-summary" class="ap-summary"></p>
+        <div class="uf-select-row">
+          <button id="uf-select-all" type="button">Select all</button>
+          <button id="uf-clear-all" type="button">Clear</button>
+        </div>
+        <ul id="uf-list" class="uf-list"></ul>
+        <div class="ap-buttons">
+          <button id="uf-approve-btn" type="button">Approve selected</button>
+        </div>
+      </div>
+
+      <div id="uf-queue" hidden>
+        <p id="uf-queue-summary" class="ap-summary"></p>
+        <ul id="uf-queue-list" class="uf-list"></ul>
+      </div>
+      <p class="hint">The autopilot Kill switch clears this queue too.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>v0.5.0 — Phase 1 prototype + Autopilot dry-run (visit model, up to 1,000 actions/day) with auto target niche + Safe unfollow dry-run. Nothing here publishes to Instagram or executes engagement.</p>
+  </footer>
+
+  <script src="autopilot.js"></script>
+  <script src="unfollow.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

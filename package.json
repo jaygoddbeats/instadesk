@@ -1,0 +1,13 @@
+{
+  "name": "instadesk",
+  "version": "0.5.0",
+  "private": true,
+  "description": "InstaDesk — Instagram desktop studio Chrome extension (MV3). Lint/build tooling only; the extension itself is vanilla JS, no bundler.",
+  "scripts": {
+    "lint": "web-ext lint --source-dir extension",
+    "build": "web-ext build --source-dir extension --artifacts-dir dist --overwrite-dest"
+  },
+  "devDependencies": {
+    "web-ext": "^10.8.0"
+  }
+}

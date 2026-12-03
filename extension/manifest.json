@@ -1,0 +1,26 @@
+{
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "InstaDesk"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "description": "Post, schedule, and manage Instagram from your desktop. Phase 1 prototype: compose posts and queue them for later. Autopilot and safe unfollow are dry-run simulation only.",
+  "host_permissions": [
+    "https://www.instagram.com/*"
+  ],
+  "icons": {
+    "128": "icons/icon128.png",
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png"
+  },
+  "manifest_version": 3,
+  "name": "InstaDesk \u2014 Instagram Desktop Studio",
+  "permissions": [
+    "storage",
+    "alarms",
+    "notifications"
+  ],
+  "version": "0.5.0"
+}
